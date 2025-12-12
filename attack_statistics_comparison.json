@@ -1,0 +1,34 @@
+{
+  "weak": {
+    "level": "WEAK",
+    "total_records": 81,
+    "successfully_reidentified": 78,
+    "success_rate_pct": 96.3,
+    "average_success_probability": 0.981,
+    "candidate_distribution": {
+      "no_perfect_match_0": 0,
+      "unique_match_1": 78,
+      "ambiguous_2_4": 3,
+      "highly_ambiguous_5plus": 0,
+      "average_candidates": 1.0
+    }
+  },
+  "strong": {
+    "level": "STRONG",
+    "total_records": 81,
+    "successfully_reidentified": 46,
+    "success_rate_pct": 56.8,
+    "average_success_probability": 0.745,
+    "candidate_distribution": {
+      "no_perfect_match_0": 0,
+      "unique_match_1": 46,
+      "ambiguous_2_4": 30,
+      "highly_ambiguous_5plus": 5,
+      "average_candidates": 1.7
+    }
+  },
+  "comparison": {
+    "success_rate_reduction_pct": 39.5,
+    "protection_effectiveness_pct": 41.0
+  }
+}

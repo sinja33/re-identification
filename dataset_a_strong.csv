@@ -1,0 +1,82 @@
+record_id,age_group,region,gender,music_category,employment_category
+A001,20-30,Primorska,F,Pop/Indie,Public Sector
+A002,31-40,Osrednja Slovenija,F,Rock/Metal,Public Sector
+A003,41-50,Osrednja Slovenija,F,Pop/Indie,Public Sector
+A004,31-40,Osrednja Slovenija,M,Pop/Indie,Private Sector
+A005,20-30,Štajerska,F,Electronic/Hip-Hop,Public Sector
+A006,41-50,Dolenjska,F,Pop/Indie,Private Sector
+A007,20-30,Osrednja Slovenija,F,Pop/Indie,Public Sector
+A008,31-40,Dolenjska,F,Pop/Indie,Private Sector
+A009,41-50,Primorska,F,Rock/Metal,Private Sector
+A010,41-50,Prekmurje,M,Pop/Indie,Private Sector
+A011,41-50,Primorska,F,Rock/Metal,Public Sector
+A012,20-30,Dolenjska,M,Pop/Indie,Public Sector
+A013,20-30,Štajerska,F,Rock/Metal,Private Sector
+A014,41-50,Gorenjska,M,Pop/Indie,Private Sector
+A015,51-60,Dolenjska,F,Jazz/Classical,Public Sector
+A016,31-40,Osrednja Slovenija,O,Pop/Indie,Private Sector
+A017,41-50,Štajerska,M,Jazz/Classical,Public Sector
+A018,41-50,Štajerska,F,Pop/Indie,Private Sector
+A019,31-40,Osrednja Slovenija,M,Pop/Indie,Public Sector
+A020,20-30,Dolenjska,F,Pop/Indie,Private Sector
+A021,31-40,Osrednja Slovenija,F,Electronic/Hip-Hop,Private Sector
+A022,31-40,Osrednja Slovenija,M,Pop/Indie,Private Sector
+A023,31-40,Štajerska,F,Rock/Metal,Public Sector
+A024,31-40,Osrednja Slovenija,M,Pop/Indie,Private Sector
+A025,31-40,Osrednja Slovenija,M,Pop/Indie,Private Sector
+A026,41-50,Štajerska,F,Pop/Indie,Private Sector
+A027,31-40,Primorska,M,Jazz/Classical,Private Sector
+A028,31-40,Primorska,F,Rock/Metal,Public Sector
+A029,20-30,Prekmurje,O,Pop/Indie,Private Sector
+A030,31-40,Štajerska,F,Pop/Indie,Public Sector
+A031,31-40,Osrednja Slovenija,F,Jazz/Classical,Public Sector
+A032,31-40,Osrednja Slovenija,F,Pop/Indie,Public Sector
+A033,41-50,Osrednja Slovenija,M,Pop/Indie,Private Sector
+A034,51-60,Dolenjska,F,Rock/Metal,Private Sector
+A035,31-40,Osrednja Slovenija,M,Electronic/Hip-Hop,Public Sector
+A036,41-50,Osrednja Slovenija,M,Pop/Indie,Public Sector
+A037,31-40,Gorenjska,F,Rock/Metal,Private Sector
+A038,51-60,Štajerska,F,Pop/Indie,Public Sector
+A039,51-60,Štajerska,F,Pop/Indie,Private Sector
+A040,41-50,Štajerska,M,Rock/Metal,Private Sector
+A041,31-40,Primorska,M,Electronic/Hip-Hop,Private Sector
+A042,31-40,Osrednja Slovenija,M,Pop/Indie,Private Sector
+A043,41-50,Prekmurje,M,Rock/Metal,Public Sector
+A044,31-40,Osrednja Slovenija,M,Rock/Metal,Private Sector
+A045,41-50,Štajerska,F,Pop/Indie,Public Sector
+A046,51-60,Dolenjska,M,Pop/Indie,Public Sector
+A047,20-30,Štajerska,M,Rock/Metal,Public Sector
+A048,41-50,Štajerska,F,Jazz/Classical,Private Sector
+A049,20-30,Štajerska,F,Jazz/Classical,Private Sector
+A050,41-50,Dolenjska,F,Pop/Indie,Private Sector
+A051,41-50,Dolenjska,M,Electronic/Hip-Hop,Public Sector
+A052,31-40,Štajerska,F,Electronic/Hip-Hop,Public Sector
+A053,41-50,Primorska,O,Pop/Indie,Private Sector
+A054,20-30,Štajerska,F,Pop/Indie,Private Sector
+A055,31-40,Osrednja Slovenija,M,Pop/Indie,Public Sector
+A056,41-50,Primorska,M,Pop/Indie,Private Sector
+A057,41-50,Osrednja Slovenija,F,Electronic/Hip-Hop,Private Sector
+A058,20-30,Primorska,M,Rock/Metal,Private Sector
+A059,31-40,Dolenjska,F,Jazz/Classical,Private Sector
+A060,31-40,Osrednja Slovenija,F,Rock/Metal,Private Sector
+A061,41-50,Osrednja Slovenija,M,Jazz/Classical,Private Sector
+A062,31-40,Primorska,M,Rock/Metal,Private Sector
+A063,31-40,Osrednja Slovenija,M,Pop/Indie,Public Sector
+A064,41-50,Štajerska,F,Jazz/Classical,Private Sector
+A065,41-50,Osrednja Slovenija,M,Pop/Indie,Private Sector
+A066,31-40,Štajerska,O,Rock/Metal,Private Sector
+A067,20-30,Prekmurje,M,Electronic/Hip-Hop,Private Sector
+A068,20-30,Osrednja Slovenija,F,Rock/Metal,Private Sector
+A069,31-40,Osrednja Slovenija,F,Jazz/Classical,Public Sector
+A070,41-50,Primorska,F,Pop/Indie,Private Sector
+A071,20-30,Osrednja Slovenija,F,Rock/Metal,Public Sector
+A072,31-40,Dolenjska,M,Jazz/Classical,Private Sector
+A073,20-30,Osrednja Slovenija,F,Jazz/Classical,Private Sector
+A074,41-50,Štajerska,M,Pop/Indie,Private Sector
+A075,51-60,Primorska,F,Pop/Indie,Public Sector
+A076,41-50,Gorenjska,F,Pop/Indie,Public Sector
+A077,41-50,Štajerska,M,Pop/Indie,Private Sector
+A078,31-40,Dolenjska,F,Electronic/Hip-Hop,Public Sector
+A079,20-30,Osrednja Slovenija,F,Rock/Metal,Private Sector
+A080,31-40,Gorenjska,F,Rock/Metal,Private Sector
+A081,31-40,Štajerska,F,Rock/Metal,Public Sector

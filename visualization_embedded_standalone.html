@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Re-identification Attack - Perfect Match Metric</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Spectral:wght@300;600;800&display=swap');
+        
+        :root {
+            --bg-dark: #0a0e27;
+            --bg-card: #151b3d;
+            --accent-weak: #ff4757;
+            --accent-strong: #2ed573;
+            --accent-amber: #ffa502;
+            --accent-blue: #5f27cd;
+            --text-primary: #f1f2f6;
+            --text-secondary: #a4b0be;
+            --border-color: #2c3e8c;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Spectral', serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(255, 71, 87, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(46, 213, 115, 0.1) 0%, transparent 50%);
+            animation: bgPulse 20s ease-in-out infinite;
+            z-index: -1;
+        }
+        
+        @keyframes bgPulse {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.6; }
+        }
+        
+        .container { max-width: 1600px; margin: 0 auto; padding: 2rem; }
+        
+        header { text-align: center; padding: 4rem 2rem 2rem; margin-bottom: 2rem; }
+        
+        h1 {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--accent-weak) 0%, var(--accent-amber) 50%, var(--accent-strong) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .subtitle { font-size: 1.1rem; color: var(--text-secondary); font-weight: 300; }
+        
+        .badge {
+            display: inline-block;
+            background: rgba(46, 213, 115, 0.2);
+            color: var(--accent-strong);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-top: 1rem;
+        }
+        
+        .metric-info {
+            background: var(--bg-card);
+            border: 2px solid var(--accent-blue);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .metric-info h2 {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--accent-blue);
+            margin-bottom: 1rem;
+            font-size: 1.3rem;
+        }
+        
+        .metric-info p {
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+            line-height: 1.8;
+        }
+        
+        .metric-info .formula {
+            font-family: 'JetBrains Mono', monospace;
+            background: rgba(95, 39, 205, 0.1);
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+            font-size: 1.1rem;
+            color: var(--accent-blue);
+            text-align: center;
+        }
+        
+        button {
+            background: linear-gradient(135deg, var(--accent-strong), #7bed9f);
+            color: var(--bg-dark);
+            border: none;
+            padding: 1.2rem 3rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            font-size: 1.1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            width: 100%;
+        }
+        
+        button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(46, 213, 115, 0.4);
+        }
+        
+        button:disabled { opacity: 0.5; cursor: not-allowed; }
+        
+        #results { display: none; }
+        .results-visible #results { display: block; animation: fadeIn 0.6s ease-out; }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .results-header {
+            background: var(--bg-card);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+        
+        .results-header h2 {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 2rem;
+            color: var(--accent-strong);
+            margin-bottom: 1rem;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s ease;
+        }
+        
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 4px; height: 100%;
+            background: var(--accent-color);
+        }
+        
+        .stat-card:hover { transform: translateY(-5px); }
+        .stat-card.weak { --accent-color: var(--accent-weak); }
+        .stat-card.strong { --accent-color: var(--accent-strong); }
+        
+        .stat-label {
+            font-family: 'JetBrains Mono', monospace;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-value {
+            font-size: 3rem;
+            font-weight: 800;
+            color: var(--accent-color);
+            line-height: 1;
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-description { font-size: 0.9rem; color: var(--text-secondary); }
+        
+        .comparison-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .comparison-section h2 {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            color: var(--text-primary);
+        }
+        
+        .comparison-row { margin-bottom: 2rem; }
+        
+        .comparison-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.8rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .progress-bar-wrapper {
+            height: 40px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            overflow: hidden;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 1rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            font-size: 0.9rem;
+            transition: width 1.5s ease-out;
+        }
+        
+        .progress-bar.weak { background: linear-gradient(90deg, var(--accent-weak), #ff6b81); }
+        .progress-bar.strong { background: linear-gradient(90deg, var(--accent-strong), #7bed9f); }
+        
+        .examples-section {
+            background: var(--bg-card);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .examples-section h2 {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            color: var(--text-primary);
+        }
+        
+        .examples-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 2rem;
+        }
+        
+        .level-header {
+            font-family: 'JetBrains Mono';
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            padding: 0.8rem;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .level-header.weak {
+            background: rgba(255, 71, 87, 0.1);
+            color: var(--accent-weak);
+            border: 1px solid var(--accent-weak);
+        }
+        
+        .level-header.strong {
+            background: rgba(46, 213, 115, 0.1);
+            color: var(--accent-strong);
+            border: 1px solid var(--accent-strong);
+        }
+        
+        .example-match {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .match-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 0.8rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .match-id {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            color: var(--text-primary);
+            font-size: 1rem;
+        }
+        
+        .match-score {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            padding: 0.3rem 0.8rem;
+            border-radius: 12px;
+            font-size: 0.85rem;
+        }
+        
+        .match-score.perfect {
+            background: rgba(46, 213, 115, 0.2);
+            color: var(--accent-strong);
+        }
+        
+        .data-section { margin-bottom: 1rem; }
+        
+        .section-title {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+        
+        .data-content {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            color: var(--text-primary);
+            line-height: 1.8;
+            padding: 0.8rem;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 6px;
+        }
+        
+        .data-content.anonymous { border-left: 3px solid var(--accent-weak); }
+        .data-content.public { border-left: 3px solid var(--accent-strong); }
+        
+        .all-candidates {
+            margin-top: 1rem;
+        }
+        
+        .candidate-item {
+            padding: 0.8rem;
+            margin-bottom: 0.5rem;
+            background: rgba(46, 213, 115, 0.05);
+            border-left: 3px solid var(--accent-strong);
+            border-radius: 4px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            line-height: 1.6;
+        }
+        
+        .candidate-item:first-child {
+            background: rgba(46, 213, 115, 0.1);
+            border-left: 3px solid var(--accent-strong);
+        }
+        
+        .candidate-number {
+            color: var(--accent-blue);
+            font-weight: 700;
+            margin-bottom: 0.3rem;
+        }
+        
+        .candidates-info {
+            margin-top: 1rem;
+            padding: 0.8rem;
+            background: rgba(95, 39, 205, 0.1);
+            border-left: 3px solid var(--accent-blue);
+            border-radius: 4px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .candidates-info .label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            color: var(--accent-blue);
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+        
+        .candidates-info .value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.5rem;
+            color: var(--accent-blue);
+            font-weight: 800;
+        }
+        
+        .probability-info {
+            margin-top: 1rem;
+            padding: 0.8rem;
+            border-radius: 6px;
+            text-align: center;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            font-size: 1rem;
+        }
+        
+        .probability-info.certain {
+            background: rgba(46, 213, 115, 0.15);
+            color: var(--accent-strong);
+            border: 1px solid var(--accent-strong);
+        }
+        
+        .probability-info.ambiguous {
+            background: rgba(255, 165, 2, 0.15);
+            color: var(--accent-amber);
+            border: 1px solid var(--accent-amber);
+        }
+        
+        footer {
+            text-align: center;
+            padding: 2rem;
+            margin-top: 3rem;
+            border-top: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+        }
+        
+        @media (max-width: 768px) {
+            h1 { font-size: 1.8rem; }
+            .examples-grid { grid-template-columns: 1fr; }
+            .stat-value { font-size: 2.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔒 Re-identification Attack Simulator</h1>
+            <p class="subtitle">Perfect Match Probability Metric: WEAK vs STRONG</p>
+            <span class="badge">✨ Standalone - No uploads needed!</span>
+        </header>
+        
+        <div class="metric-info">
+            <h2>📐 Perfect Match Metric</h2>
+            <p>This demonstration uses an intuitive probability-based metric:</p>
+            <ul style="color: var(--text-secondary); margin: 1rem 0 1rem 2rem; line-height: 2;">
+                <li>Only count <strong>100% matches</strong> (all 5 attributes must match perfectly)</li>
+                <li>Calculate success probability based on number of candidates</li>
+            </ul>
+            <div class="formula">
+                Success Probability = 1 / number_of_perfect_candidates
+            </div>
+            <p style="margin-top: 1rem;">
+                <strong>Examples:</strong><br/>
+                • 1 candidate → 100% certain (1/1 = 1.00) ✅ SUCCESS<br/>
+                • 2 candidates → 50% certain (1/2 = 0.50) ⚠️ AMBIGUOUS<br/>
+                • 5 candidates → 20% certain (1/5 = 0.20) ⚠️ VERY AMBIGUOUS
+            </p>
+        </div>
+        
+        <button onclick="runAttack()" id="runButton">🚀 Run Re-identification Attack</button>
+        
+        <div id="results">
+            <div class="results-header">
+                <h2>📊 Attack Results</h2>
+                <p style="color: var(--text-secondary); font-family: 'JetBrains Mono';">
+                    Perfect Match Probability Metric
+                </p>
+            </div>
+            
+            <div class="stats-grid">
+                <div class="stat-card weak">
+                    <div class="stat-label">WEAK Success Rate</div>
+                    <div class="stat-value" id="weakSuccess">--</div>
+                    <div class="stat-description" id="weakDesc">Loading...</div>
+                </div>
+                <div class="stat-card strong">
+                    <div class="stat-label">STRONG Success Rate</div>
+                    <div class="stat-value" id="strongSuccess">--</div>
+                    <div class="stat-description" id="strongDesc">Loading...</div>
+                </div>
+                <div class="stat-card weak">
+                    <div class="stat-label">WEAK Avg Candidates</div>
+                    <div class="stat-value" id="weakCandidates">--</div>
+                    <div class="stat-description">Per record</div>
+                </div>
+                <div class="stat-card strong">
+                    <div class="stat-label">STRONG Avg Candidates</div>
+                    <div class="stat-value" id="strongCandidates">--</div>
+                    <div class="stat-description">Per record</div>
+                </div>
+            </div>
+            
+            <div class="comparison-section">
+                <h2>Success Rate Comparison</h2>
+                <div class="comparison-row">
+                    <div class="comparison-label">
+                        <span>WEAK Anonymization</span>
+                        <span id="weakPercent" style="color: var(--accent-weak); font-weight: 700;">--</span>
+                    </div>
+                    <div class="progress-bar-wrapper">
+                        <div class="progress-bar weak" id="weakBar" style="width: 0;">
+                            <span id="weakCount">--</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="comparison-row">
+                    <div class="comparison-label">
+                        <span>STRONG Anonymization</span>
+                        <span id="strongPercent" style="color: var(--accent-strong); font-weight: 700;">--</span>
+                    </div>
+                    <div class="progress-bar-wrapper">
+                        <div class="progress-bar strong" id="strongBar" style="width: 0;">
+                            <span id="strongCount">--</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="examples-section">
+                <h2>🔍 Example Matches (First 5)</h2>
+                <div class="examples-grid">
+                    <div>
+                        <div class="level-header weak">WEAK Anonymization</div>
+                        <div id="weakExamples"></div>
+                    </div>
+                    <div>
+                        <div class="level-header strong">STRONG Anonymization</div>
+                        <div id="strongExamples"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            Re-identification Attack Simulator - Perfect Match Metric<br/>
+            Nejc Sinja | University of Ljubljana | December 2024
+        </footer>
+    </div>
+    
+    <script>
+const EMBEDDED_DATA_RAW = {
+  "weakAnon": [
+    "record_id,age_group,postal_code,gender,fav_genre,employment_sector",
+    "A001,20-25,6000,F,Pop,Healthcare",
+    "A002,36-40,1000,F,Rock,Education",
+    "A003,46-50,1000,F,Pop,Education",
+    "A004,36-40,1000,M,Indie,Retail",
+    "A005,26-30,2000,F,Hip-Hop,Healthcare",
+    "A006,41-45,8000,F,Pop,Tourism",
+    "A007,20-25,1000,F,Pop,Government",
+    "A008,36-40,8000,F,Pop,Retail",
+    "A009,46-50,5000,F,Metal,Retail",
+    "A010,41-45,9000,M,Pop,Retail",
+    "A011,46-50,5000,F,Rock,Government",
+    "A012,20-25,8000,M,Pop,Education",
+    "A013,26-30,3000,F,Rock,Retail",
+    "A014,46-50,4000,M,Indie,Retail",
+    "A015,51-55,8000,F,Jazz,Government",
+    "A016,31-35,1000,O,Pop,Retail",
+    "A017,41-45,3000,M,Classical,Healthcare",
+    "A018,41-45,2000,F,Indie,IT",
+    "A019,31-35,1000,M,Indie,Government",
+    "A020,20-25,8000,F,Pop,Retail",
+    "A021,36-40,1000,F,Electronic,Tourism",
+    "A022,36-40,1000,M,Indie,Retail",
+    "A023,31-35,2000,F,Metal,Education",
+    "A024,31-35,1000,M,Pop,Retail",
+    "A025,31-35,1000,M,Pop,Manufacturing",
+    "A026,41-45,2250,F,Indie,IT",
+    "A027,36-40,6000,M,Jazz,Retail",
+    "A028,36-40,5000,F,Rock,Government",
+    "A029,26-30,9000,O,Pop,Retail",
+    "A030,36-40,3000,F,Indie,Healthcare",
+    "A031,31-35,1000,F,Jazz,Education",
+    "A032,31-35,1000,F,Pop,Healthcare",
+    "A033,46-50,1000,M,Pop,Retail",
+    "A034,56-60,8000,F,Rock,Retail",
+    "A035,31-35,1000,M,Electronic,Healthcare",
+    "A036,41-45,1000,M,Pop,Government",
+    "A037,31-35,4000,F,Metal,Retail",
+    "A038,51-55,2250,F,Indie,Education",
+    "A039,51-55,2000,F,Pop,Retail",
+    "A040,46-50,2000,M,Metal,Retail",
+    "A041,36-40,6000,M,Electronic,Manufacturing",
+    "A042,36-40,1000,M,Pop,Manufacturing",
+    "A043,41-45,9000,M,Metal,Education",
+    "A044,36-40,1000,M,Rock,Manufacturing",
+    "A045,46-50,3320,F,Pop,Healthcare",
+    "A046,51-55,8000,M,Pop,Government",
+    "A047,20-25,3000,M,Rock,Education",
+    "A048,41-45,2000,F,Jazz,Retail",
+    "A049,26-30,2000,F,Classical,Retail",
+    "A050,46-50,8000,F,Indie,Manufacturing",
+    "A051,46-50,8000,M,Hip-Hop,Government",
+    "A052,36-40,3000,F,Electronic,Education",
+    "A053,41-45,5000,O,Pop,Manufacturing",
+    "A054,26-30,3320,F,Pop,Retail",
+    "A055,36-40,1000,M,Indie,Government",
+    "A056,41-45,5000,M,Pop,Retail",
+    "A057,41-45,1000,F,Electronic,IT",
+    "A058,26-30,6000,M,Metal,Manufacturing",
+    "A059,31-35,8000,F,Classical,Manufacturing",
+    "A060,36-40,1000,F,Metal,Retail",
+    "A061,41-45,1000,M,Classical,Retail",
+    "A062,31-35,5000,M,Metal,Retail",
+    "A063,31-35,1000,M,Pop,Healthcare",
+    "A064,41-45,3000,F,Classical,Retail",
+    "A065,46-50,1000,M,Indie,IT",
+    "A066,36-40,2000,O,Rock,Retail",
+    "A067,20-25,9000,M,Electronic,Retail",
+    "A068,20-25,1000,F,Rock,Retail",
+    "A069,36-40,1000,F,Jazz,Education",
+    "A070,41-45,6000,F,Indie,Retail",
+    "A071,20-25,1000,F,Rock,Education",
+    "A072,36-40,8000,M,Classical,IT",
+    "A073,20-25,1000,F,Jazz,Retail",
+    "A074,46-50,2250,M,Indie,Manufacturing",
+    "A075,56-60,6000,F,Indie,Government",
+    "A076,46-50,4000,F,Indie,Government",
+    "A077,46-50,3000,M,Pop,IT",
+    "A078,36-40,8000,F,Hip-Hop,Healthcare",
+    "A079,26-30,1000,F,Rock,Retail",
+    "A080,31-35,4000,F,Metal,IT",
+    "A081,31-35,3000,F,Rock,Education",
+    ""
+  ],
+  "strongAnon": [
+    "record_id,age_group,region,gender,music_category,employment_category",
+    "A001,20-30,Primorska,F,Pop/Indie,Public Sector",
+    "A002,31-40,Osrednja Slovenija,F,Rock/Metal,Public Sector",
+    "A003,41-50,Osrednja Slovenija,F,Pop/Indie,Public Sector",
+    "A004,31-40,Osrednja Slovenija,M,Pop/Indie,Private Sector",
+    "A005,20-30,\u0160tajerska,F,Electronic/Hip-Hop,Public Sector",
+    "A006,41-50,Dolenjska,F,Pop/Indie,Private Sector",
+    "A007,20-30,Osrednja Slovenija,F,Pop/Indie,Public Sector",
+    "A008,31-40,Dolenjska,F,Pop/Indie,Private Sector",
+    "A009,41-50,Primorska,F,Rock/Metal,Private Sector",
+    "A010,41-50,Prekmurje,M,Pop/Indie,Private Sector",
+    "A011,41-50,Primorska,F,Rock/Metal,Public Sector",
+    "A012,20-30,Dolenjska,M,Pop/Indie,Public Sector",
+    "A013,20-30,\u0160tajerska,F,Rock/Metal,Private Sector",
+    "A014,41-50,Gorenjska,M,Pop/Indie,Private Sector",
+    "A015,51-60,Dolenjska,F,Jazz/Classical,Public Sector",
+    "A016,31-40,Osrednja Slovenija,O,Pop/Indie,Private Sector",
+    "A017,41-50,\u0160tajerska,M,Jazz/Classical,Public Sector",
+    "A018,41-50,\u0160tajerska,F,Pop/Indie,Private Sector",
+    "A019,31-40,Osrednja Slovenija,M,Pop/Indie,Public Sector",
+    "A020,20-30,Dolenjska,F,Pop/Indie,Private Sector",
+    "A021,31-40,Osrednja Slovenija,F,Electronic/Hip-Hop,Private Sector",
+    "A022,31-40,Osrednja Slovenija,M,Pop/Indie,Private Sector",
+    "A023,31-40,\u0160tajerska,F,Rock/Metal,Public Sector",
+    "A024,31-40,Osrednja Slovenija,M,Pop/Indie,Private Sector",
+    "A025,31-40,Osrednja Slovenija,M,Pop/Indie,Private Sector",
+    "A026,41-50,\u0160tajerska,F,Pop/Indie,Private Sector",
+    "A027,31-40,Primorska,M,Jazz/Classical,Private Sector",
+    "A028,31-40,Primorska,F,Rock/Metal,Public Sector",
+    "A029,20-30,Prekmurje,O,Pop/Indie,Private Sector",
+    "A030,31-40,\u0160tajerska,F,Pop/Indie,Public Sector",
+    "A031,31-40,Osrednja Slovenija,F,Jazz/Classical,Public Sector",
+    "A032,31-40,Osrednja Slovenija,F,Pop/Indie,Public Sector",
+    "A033,41-50,Osrednja Slovenija,M,Pop/Indie,Private Sector",
+    "A034,51-60,Dolenjska,F,Rock/Metal,Private Sector",
+    "A035,31-40,Osrednja Slovenija,M,Electronic/Hip-Hop,Public Sector",
+    "A036,41-50,Osrednja Slovenija,M,Pop/Indie,Public Sector",
+    "A037,31-40,Gorenjska,F,Rock/Metal,Private Sector",
+    "A038,51-60,\u0160tajerska,F,Pop/Indie,Public Sector",
+    "A039,51-60,\u0160tajerska,F,Pop/Indie,Private Sector",
+    "A040,41-50,\u0160tajerska,M,Rock/Metal,Private Sector",
+    "A041,31-40,Primorska,M,Electronic/Hip-Hop,Private Sector",
+    "A042,31-40,Osrednja Slovenija,M,Pop/Indie,Private Sector",
+    "A043,41-50,Prekmurje,M,Rock/Metal,Public Sector",
+    "A044,31-40,Osrednja Slovenija,M,Rock/Metal,Private Sector",
+    "A045,41-50,\u0160tajerska,F,Pop/Indie,Public Sector",
+    "A046,51-60,Dolenjska,M,Pop/Indie,Public Sector",
+    "A047,20-30,\u0160tajerska,M,Rock/Metal,Public Sector",
+    "A048,41-50,\u0160tajerska,F,Jazz/Classical,Private Sector",
+    "A049,20-30,\u0160tajerska,F,Jazz/Classical,Private Sector",
+    "A050,41-50,Dolenjska,F,Pop/Indie,Private Sector",
+    "A051,41-50,Dolenjska,M,Electronic/Hip-Hop,Public Sector",
+    "A052,31-40,\u0160tajerska,F,Electronic/Hip-Hop,Public Sector",
+    "A053,41-50,Primorska,O,Pop/Indie,Private Sector",
+    "A054,20-30,\u0160tajerska,F,Pop/Indie,Private Sector",
+    "A055,31-40,Osrednja Slovenija,M,Pop/Indie,Public Sector",
+    "A056,41-50,Primorska,M,Pop/Indie,Private Sector",
+    "A057,41-50,Osrednja Slovenija,F,Electronic/Hip-Hop,Private Sector",
+    "A058,20-30,Primorska,M,Rock/Metal,Private Sector",
+    "A059,31-40,Dolenjska,F,Jazz/Classical,Private Sector",
+    "A060,31-40,Osrednja Slovenija,F,Rock/Metal,Private Sector",
+    "A061,41-50,Osrednja Slovenija,M,Jazz/Classical,Private Sector",
+    "A062,31-40,Primorska,M,Rock/Metal,Private Sector",
+    "A063,31-40,Osrednja Slovenija,M,Pop/Indie,Public Sector",
+    "A064,41-50,\u0160tajerska,F,Jazz/Classical,Private Sector",
+    "A065,41-50,Osrednja Slovenija,M,Pop/Indie,Private Sector",
+    "A066,31-40,\u0160tajerska,O,Rock/Metal,Private Sector",
+    "A067,20-30,Prekmurje,M,Electronic/Hip-Hop,Private Sector",
+    "A068,20-30,Osrednja Slovenija,F,Rock/Metal,Private Sector",
+    "A069,31-40,Osrednja Slovenija,F,Jazz/Classical,Public Sector",
+    "A070,41-50,Primorska,F,Pop/Indie,Private Sector",
+    "A071,20-30,Osrednja Slovenija,F,Rock/Metal,Public Sector",
+    "A072,31-40,Dolenjska,M,Jazz/Classical,Private Sector",
+    "A073,20-30,Osrednja Slovenija,F,Jazz/Classical,Private Sector",
+    "A074,41-50,\u0160tajerska,M,Pop/Indie,Private Sector",
+    "A075,51-60,Primorska,F,Pop/Indie,Public Sector",
+    "A076,41-50,Gorenjska,F,Pop/Indie,Public Sector",
+    "A077,41-50,\u0160tajerska,M,Pop/Indie,Private Sector",
+    "A078,31-40,Dolenjska,F,Electronic/Hip-Hop,Public Sector",
+    "A079,20-30,Osrednja Slovenija,F,Rock/Metal,Private Sector",
+    "A080,31-40,Gorenjska,F,Rock/Metal,Private Sector",
+    "A081,31-40,\u0160tajerska,F,Rock/Metal,Public Sector",
+    ""
+  ],
+  "public": [
+    "name,age,city,gender,fav_artist,company",
+    "Eva,24,Koper,F,The Weeknd,University Medical Centre Ljubljana",
+    "Nina,26,Novo Mesto,F,Ed Sheeran,Outfit7",
+    "Julija,39,Ljubljana,F,AC/DC,University of Ljubljana",
+    "Eva,47,Ljubljana,F,Ed Sheeran,University of Ljubljana",
+    "Janez,36,Ljubljana,M,Billie Eilish,Mercator",
+    "Katja,26,Maribor,F,Eminem,University Medical Centre Ljubljana",
+    "Tjasa,42,Novo Mesto,F,The Weeknd,Kompas",
+    "Vita,57,Novo Mesto,F,Ed Sheeran,Revoz",
+    "Zan,42,Koper,M,AC/DC,Hofer",
+    "Nika,39,Maribor,F,Calvin Harris,University of Ljubljana",
+    "Nina,25,Ljubljana,F,Ed Sheeran,Tax Authority",
+    "Julija,38,Novo Mesto,F,Ed Sheeran,Spar Slovenia",
+    "Ema,50,Nova Gorica,F,Metallica,Hofer",
+    "Matic,42,Murska Sobota,M,Ed Sheeran,Spar Slovenia",
+    "Julija,47,Nova Gorica,F,Red Hot Chili Peppers,Statistical Office",
+    "Marko,21,Novo Mesto,M,The Weeknd,University of Ljubljana",
+    "Petra,33,Ljubljana,F,Yuja Wang,University of Ljubljana",
+    "Spela,30,Celje,F,Nirvana,Spar Slovenia",
+    "Janez,49,Kranj,M,Tame Impala,Mercator",
+    "Tjasa,55,Novo Mesto,F,Miles Davis,Tax Authority",
+    "Gregor,32,Ljubljana,O,The Weeknd,Spar Slovenia",
+    "Janez,45,Celje,M,Metallica,Hofer",
+    "Aljaz,44,Celje,M,Yuja Wang,University Medical Centre Ljubljana",
+    "Nina,42,Maribor,F,Tame Impala,Cosylab",
+    "Jan,32,Ljubljana,M,Billie Eilish,Ministry of Finance",
+    "Masa,23,Novo Mesto,F,Ed Sheeran,Spar Slovenia",
+    "Masa,48,Murska Sobota,F,Eminem,Spar Slovenia",
+    "Maja,37,Ljubljana,F,Daft Punk,Kompas",
+    "Matic,36,Ljubljana,M,Billie Eilish,Spar Slovenia",
+    "Nina,35,Maribor,F,Metallica,University of Maribor",
+    "Matej,28,Velenje,M,John Coltrane,University of Maribor",
+    "Jan,34,Ljubljana,M,Ed Sheeran,Mercator",
+    "Barbara,58,Maribor,F,Daft Punk,Outfit7",
+    "Marko,31,Ljubljana,M,Taylor Swift,Gorenje",
+    "Spela,39,Ljubljana,F,Taylor Swift,Spar Slovenia",
+    "Ema,44,Ptuj,F,Billie Eilish,Cosylab",
+    "Blaz,40,Koper,M,John Coltrane,Hofer",
+    "Katja,37,Nova Gorica,F,Red Hot Chili Peppers,Tax Authority",
+    "Lara,29,Murska Sobota,O,Taylor Swift,Hofer",
+    "Jaka,52,Ljubljana,M,Billie Eilish,TPV",
+    "Barbara,39,Celje,F,Billie Eilish,University Medical Centre Ljubljana",
+    "Marko,21,Murska Sobota,M,Ed Sheeran,Gorenje",
+    "Petra,35,Ljubljana,F,Miles Davis,University of Maribor",
+    "Nika,35,Ljubljana,F,The Weeknd,University Medical Centre Ljubljana",
+    "Marko,49,Ljubljana,M,Taylor Swift,Mercator",
+    "Vita,59,Novo Mesto,F,AC/DC,Spar Slovenia",
+    "Tim,31,Ljubljana,M,Daft Punk,University Medical Centre Ljubljana",
+    "Katja,47,Maribor,O,John Coltrane,Hofer",
+    "Luka,43,Ljubljana,M,Ed Sheeran,Tax Authority",
+    "Sara,34,Kranj,F,Metallica,Mercator",
+    "Tjasa,38,Celje,F,Billie Eilish,University Medical Centre Ljubljana",
+    "Anze,32,Maribor,M,Metallica,Outfit7",
+    "Matic,46,Koper,M,Miles Davis,Hofer",
+    "Ajda,51,Ptuj,F,Tame Impala,University of Ljubljana",
+    "Ema,52,Maribor,F,Ed Sheeran,Mercator",
+    "Tim,49,Maribor,M,Metallica,Mercator",
+    "Matic,36,Koper,M,Daft Punk,Gorenje",
+    "Marko,37,Ljubljana,M,Ed Sheeran,TPV",
+    "Nejc,43,Murska Sobota,M,Metallica,University of Ljubljana",
+    "Blaz,40,Ljubljana,M,Red Hot Chili Peppers,TPV",
+    "Nejc,33,Ljubljana,M,Red Hot Chili Peppers,University Medical Centre Ljubljana",
+    "Mark,44,Ljubljana,M,Eminem,Spar Slovenia",
+    "Matej,60,Ljubljana,M,Red Hot Chili Peppers,Ministry of Finance",
+    "Tjasa,47,Velenje,F,Ed Sheeran,University Medical Centre Ljubljana",
+    "Mark,52,Novo Mesto,M,Ed Sheeran,Statistical Office",
+    "Matic,23,Celje,M,Red Hot Chili Peppers,University of Ljubljana",
+    "Julija,60,Koper,F,Nirvana,General Hospital Celje",
+    "Anja,49,Celje,F,The Weeknd,Outfit7",
+    "Peter,35,Ljubljana,M,Red Hot Chili Peppers,Hofer",
+    "Nika,44,Maribor,F,Miles Davis,Mercator",
+    "Matej,33,Ljubljana,M,Metallica,Gorenje",
+    "Ema,26,Maribor,F,Ludovico Einaudi,Mercator",
+    "Vita,48,Novo Mesto,F,Billie Eilish,Revoz",
+    "Marko,49,Novo Mesto,M,Eminem,Ministry of Finance",
+    "Nika,38,Celje,F,Daft Punk,University of Ljubljana",
+    "Gregor,43,Nova Gorica,O,Taylor Swift,Revoz",
+    "Julija,30,Velenje,F,Ed Sheeran,Hofer",
+    "Aljaz,36,Ljubljana,M,Billie Eilish,Statistical Office",
+    "Barbara,48,Maribor,F,Taylor Swift,Statistical Office",
+    "Ana,30,Ljubljana,F,Ludovico Einaudi,Spar Slovenia",
+    "Sara,33,Ljubljana,F,AC/DC,Hofer",
+    "Matic,43,Nova Gorica,M,The Weeknd,Spar Slovenia",
+    "Aljaz,45,Ljubljana,M,Metallica,General Hospital Celje",
+    "Katja,44,Ljubljana,F,Calvin Harris,Cosylab",
+    "Ajda,51,Ljubljana,F,Daft Punk,Mercator",
+    "Matic,26,Koper,M,Metallica,Revoz",
+    "Spela,33,Novo Mesto,F,Ludovico Einaudi,Gorenje",
+    "Ema,48,Kranj,F,Billie Eilish,University of Maribor",
+    "Julija,27,Kranj,F,AC/DC,University Medical Centre Ljubljana",
+    "Lara,36,Ljubljana,F,Metallica,Hofer",
+    "Peter,45,Ljubljana,M,Ludovico Einaudi,Mercator",
+    "David,34,Nova Gorica,M,Metallica,Mercator",
+    "Ema,34,Ljubljana,F,Metallica,NIL",
+    "Julija,59,Ljubljana,F,Billie Eilish,Hofer",
+    "Zan,32,Ljubljana,M,Ed Sheeran,General Hospital Celje",
+    "Matic,49,Ljubljana,M,Calvin Harris,Gorenje",
+    "Maja,39,Maribor,F,Yuja Wang,NIL",
+    "Ana,27,Nova Gorica,F,AC/DC,Outfit7",
+    "Masa,31,Maribor,F,Taylor Swift,Mercator",
+    "Ema,41,Celje,F,Ludovico Einaudi,Mercator",
+    "Janez,47,Ljubljana,M,Billie Eilish,NIL",
+    "Lea,40,Maribor,O,AC/DC,Mercator",
+    "Anze,23,Murska Sobota,M,Daft Punk,Spar Slovenia",
+    "Lea,20,Ljubljana,F,Red Hot Chili Peppers,Mercator",
+    "Tjasa,38,Ljubljana,F,John Coltrane,University of Ljubljana",
+    "Barbara,44,Koper,F,Billie Eilish,Spar Slovenia",
+    "Katja,20,Ljubljana,F,AC/DC,University of Ljubljana",
+    "Aljaz,38,Novo Mesto,M,Ludovico Einaudi,Outfit7",
+    "Blaz,20,Celje,M,Nirvana,Mercator",
+    "Luka,50,Ljubljana,M,Yuja Wang,University Medical Centre Ljubljana",
+    "Julija,22,Ljubljana,F,John Coltrane,Spar Slovenia",
+    "David,48,Ptuj,M,Tame Impala,Gorenje",
+    "Masa,56,Koper,F,Billie Eilish,Tax Authority",
+    "Petra,48,Kranj,F,Tame Impala,Statistical Office",
+    "Marko,41,Maribor,M,Red Hot Chili Peppers,Mercator",
+    "Jan,48,Celje,M,Ed Sheeran,NIL",
+    "Lea,38,Novo Mesto,F,Eminem,University Medical Centre Ljubljana",
+    "Sara,26,Ljubljana,F,Red Hot Chili Peppers,Mercator",
+    "Petra,35,Kranj,F,Metallica,Outfit7",
+    "Lea,33,Celje,F,Red Hot Chili Peppers,University of Maribor",
+    ""
+  ],
+  "cityPostal": [
+    "city,postal_code",
+    "Ljubljana,1000",
+    "Maribor,2000",
+    "Celje,3000",
+    "Kranj,4000",
+    "Nova Gorica,5000",
+    "Koper,6000",
+    "Novo Mesto,8000",
+    "Murska Sobota,9000",
+    "Velenje,3320",
+    "Ptuj,2250",
+    ""
+  ],
+  "cityRegion": [
+    "city,region",
+    "Ljubljana,Osrednja Slovenija",
+    "Maribor,\u0160tajerska",
+    "Celje,\u0160tajerska",
+    "Kranj,Gorenjska",
+    "Nova Gorica,Primorska",
+    "Koper,Primorska",
+    "Novo Mesto,Dolenjska",
+    "Murska Sobota,Prekmurje",
+    "Velenje,\u0160tajerska",
+    "Ptuj,\u0160tajerska",
+    ""
+  ],
+  "artistGenre": [
+    "artist,genre",
+    "Ed Sheeran,Pop",
+    "Taylor Swift,Pop",
+    "Ariana Grande,Pop",
+    "Justin Bieber,Pop",
+    "Dua Lipa,Pop",
+    "Billie Eilish,Indie",
+    "Lorde,Indie",
+    "Lana Del Rey,Indie",
+    "Arctic Monkeys,Indie",
+    "Tame Impala,Indie",
+    "The Strokes,Indie",
+    "Queen,Rock",
+    "The Beatles,Rock",
+    "Red Hot Chili Peppers,Rock",
+    "Coldplay,Rock",
+    "Imagine Dragons,Rock",
+    "Metallica,Metal",
+    "Iron Maiden,Metal",
+    "Black Sabbath,Metal",
+    "Slipknot,Metal",
+    "Daft Punk,Electronic",
+    "Calvin Harris,Electronic",
+    "The Chainsmokers,Electronic",
+    "Avicii,Electronic",
+    "Drake,Hip-Hop",
+    "Kendrick Lamar,Hip-Hop",
+    "Post Malone,Hip-Hop",
+    "Eminem,Hip-Hop",
+    "Miles Davis,Jazz",
+    "John Coltrane,Jazz",
+    "Ella Fitzgerald,Jazz",
+    "Norah Jones,Jazz",
+    "Mozart,Classical",
+    "Beethoven,Classical",
+    "Bach,Classical",
+    "Chopin,Classical",
+    "The Weeknd,Pop",
+    "AC/DC,Rock",
+    "Nirvana,Rock",
+    "Ludovico Einaudi,Classical",
+    "Yuja Wang,Classical",
+    ""
+  ],
+  "genreCategory": [
+    "genre,music_category",
+    "Pop,Pop/Indie",
+    "Indie,Pop/Indie",
+    "Rock,Rock/Metal",
+    "Metal,Rock/Metal",
+    "Electronic,Electronic/Hip-Hop",
+    "Hip-Hop,Electronic/Hip-Hop",
+    "Jazz,Jazz/Classical",
+    "Classical,Jazz/Classical",
+    ""
+  ],
+  "companySector": [
+    "company,sector",
+    "Outfit7,IT",
+    "Celtra,IT",
+    "Bitstamp,IT",
+    "Datalab,IT",
+    "Qlector,IT",
+    "Gorenje,Manufacturing",
+    "Revoz,Manufacturing",
+    "Talum,Manufacturing",
+    "Kolektor,Manufacturing",
+    "NLB Bank,Finance",
+    "SKB Bank,Finance",
+    "Sava Insurance,Finance",
+    "Triglav Insurance,Finance",
+    "Mercator,Retail",
+    "Hofer Slovenia,Retail",
+    "Spar Slovenia,Retail",
+    "Lidl Slovenia,Retail",
+    "Krka,Healthcare",
+    "Lek,Healthcare",
+    "University Medical Centre Ljubljana,Healthcare",
+    "General Hospital Maribor,Healthcare",
+    "University of Ljubljana,Education",
+    "University of Maribor,Education",
+    "Elementary School Be\u017eigrad,Education",
+    "Gimnazija Kranj,Education",
+    "Ministry of Education,Government",
+    "Tax Administration,Government",
+    "Slovenian Railways,Government",
+    "Municipality of Ljubljana,Government",
+    "Hotel Mons,Tourism",
+    "Terme \u010cate\u017e,Tourism",
+    "Kompas Travel,Tourism",
+    "Slovenian Tourism Board,Tourism",
+    "Cosylab,IT",
+    "General Hospital Celje,Healthcare",
+    "Hofer,Retail",
+    "Kompas,Tourism",
+    "Ministry of Finance,Government",
+    "NIL,IT",
+    "Statistical Office,Government",
+    "TPV,Manufacturing",
+    "Tax Authority,Government",
+    ""
+  ],
+  "companyEmployment": [
+    "company,employment_category",
+    "Outfit7,Private Sector",
+    "Celtra,Private Sector",
+    "Bitstamp,Private Sector",
+    "Datalab,Private Sector",
+    "Qlector,Private Sector",
+    "Gorenje,Private Sector",
+    "Revoz,Private Sector",
+    "Talum,Private Sector",
+    "Kolektor,Private Sector",
+    "NLB Bank,Private Sector",
+    "SKB Bank,Private Sector",
+    "Sava Insurance,Private Sector",
+    "Triglav Insurance,Private Sector",
+    "Mercator,Private Sector",
+    "Hofer Slovenia,Private Sector",
+    "Spar Slovenia,Private Sector",
+    "Lidl Slovenia,Private Sector",
+    "Krka,Private Sector",
+    "Lek,Private Sector",
+    "University Medical Centre Ljubljana,Public Sector",
+    "General Hospital Maribor,Public Sector",
+    "University of Ljubljana,Public Sector",
+    "University of Maribor,Public Sector",
+    "Elementary School Be\u017eigrad,Public Sector",
+    "Gimnazija Kranj,Public Sector",
+    "Ministry of Education,Public Sector",
+    "Tax Administration,Public Sector",
+    "Slovenian Railways,Public Sector",
+    "Municipality of Ljubljana,Public Sector",
+    "Hotel Mons,Public Sector",
+    "Terme \u010cate\u017e,Public Sector",
+    "Kompas Travel,Public Sector",
+    "Slovenian Tourism Board,Public Sector",
+    "Cosylab,Private Sector",
+    "General Hospital Celje,Public Sector",
+    "Hofer,Private Sector",
+    "Kompas,Private Sector",
+    "Ministry of Finance,Public Sector",
+    "NIL,Private Sector",
+    "Statistical Office,Public Sector",
+    "TPV,Private Sector",
+    "Tax Authority,Public Sector",
+    ""
+  ]
+};
+
+        
+        function parseCSV(text) {
+            const lines = text.trim().split('\n').filter(l => l);
+            const headers = lines[0].split(',').map(h => h.trim());
+            const data = [];
+            for (let i = 1; i < lines.length; i++) {
+                const values = lines[i].split(',');
+                const row = {};
+                headers.forEach((header, index) => { row[header] = values[index]?.trim(); });
+                data.push(row);
+            }
+            return data;
+        }
+        
+        function createMapping(data, keyField, valueField) {
+            const map = {};
+            data.forEach(row => { map[row[keyField]] = row[valueField]; });
+            return map;
+        }
+        
+        const datasets = {
+            weakAnon: parseCSV(EMBEDDED_DATA_RAW.weakAnon.join('\n')),
+            strongAnon: parseCSV(EMBEDDED_DATA_RAW.strongAnon.join('\n')),
+            public: parseCSV(EMBEDDED_DATA_RAW.public.join('\n'))
+        };
+        
+        const mappings = {
+            cityPostal: createMapping(parseCSV(EMBEDDED_DATA_RAW.cityPostal.join('\n')), 'city', 'postal_code'),
+            cityRegion: createMapping(parseCSV(EMBEDDED_DATA_RAW.cityRegion.join('\n')), 'city', 'region'),
+            artistGenre: createMapping(parseCSV(EMBEDDED_DATA_RAW.artistGenre.join('\n')), 'artist', 'genre'),
+            genreCategory: createMapping(parseCSV(EMBEDDED_DATA_RAW.genreCategory.join('\n')), 'genre', 'music_category'),
+            companySector: createMapping(parseCSV(EMBEDDED_DATA_RAW.companySector.join('\n')), 'company', 'sector'),
+            companyEmployment: createMapping(parseCSV(EMBEDDED_DATA_RAW.companyEmployment.join('\n')), 'company', 'employment_category')
+        };
+        
+        function runAttack() {
+            const button = document.getElementById('runButton');
+            button.disabled = true;
+            button.textContent = '⚙️ Running attack...';
+            
+            setTimeout(function() {
+                try {
+                    const weakResults = performAttack(datasets.weakAnon, datasets.public, 'WEAK');
+                    const strongResults = performAttack(datasets.strongAnon, datasets.public, 'STRONG');
+                    displayResults(weakResults, strongResults);
+                    button.textContent = '✅ Attack Complete!';
+                    setTimeout(function() {
+                        button.disabled = false;
+                        button.textContent = '🚀 Run Re-identification Attack';
+                    }, 2000);
+                } catch (error) {
+                    console.error('Error:', error);
+                    alert('Error: ' + error.message);
+                    button.disabled = false;
+                    button.textContent = '🚀 Run Re-identification Attack';
+                }
+            }, 100);
+        }
+        
+        function calculateMatchScore(anonRecord, publicRecord, level) {
+            let score = 0;
+            if (level === 'WEAK') {
+                if (mappings.cityPostal[publicRecord.city] == anonRecord.postal_code) score += 0.20;
+                if (anonRecord.gender === publicRecord.gender) score += 0.20;
+                const [ageMin, ageMax] = anonRecord.age_group.split('-').map(Number);
+                if (publicRecord.age >= ageMin && publicRecord.age <= ageMax) score += 0.20;
+                if (mappings.artistGenre[publicRecord.fav_artist] === anonRecord.fav_genre) score += 0.20;
+                if (mappings.companySector[publicRecord.company] === anonRecord.employment_sector) score += 0.20;
+            } else {
+                if (mappings.cityRegion[publicRecord.city] === anonRecord.region) score += 0.20;
+                if (anonRecord.gender === publicRecord.gender) score += 0.20;
+                const [ageMin, ageMax] = anonRecord.age_group.split('-').map(Number);
+                if (publicRecord.age >= ageMin && publicRecord.age <= ageMax) score += 0.20;
+                const genre = mappings.artistGenre[publicRecord.fav_artist];
+                if (mappings.genreCategory[genre] === anonRecord.music_category) score += 0.20;
+                if (mappings.companyEmployment[publicRecord.company] === anonRecord.employment_category) score += 0.20;
+            }
+            return score;
+        }
+        
+        function performAttack(anonDataset, publicDataset, level) {
+            const results = [];
+            for (let i = 0; i < anonDataset.length; i++) {
+                const anonRecord = anonDataset[i];
+                let perfectMatches = [];
+                
+                // Find ALL perfect matches (100% score)
+                for (let j = 0; j < publicDataset.length; j++) {
+                    const publicRecord = publicDataset[j];
+                    const score = calculateMatchScore(anonRecord, publicRecord, level);
+                    if (score === 1.0) {
+                        perfectMatches.push(publicRecord);
+                    }
+                }
+                
+                const numCandidates = perfectMatches.length;
+                const successProbability = numCandidates > 0 ? (1.0 / numCandidates) : 0.0;
+                const isSuccessful = numCandidates === 1;
+                
+                results.push({
+                    anonRecord: anonRecord,
+                    allMatches: perfectMatches,  // Store ALL matches
+                    perfectCandidates: numCandidates,
+                    successProbability: successProbability,
+                    isSuccessful: isSuccessful
+                });
+            }
+            return results;
+        }
+        
+        function displayResults(weakResults, strongResults) {
+            const weakSuccess = weakResults.filter(r => r.isSuccessful).length;
+            const strongSuccess = strongResults.filter(r => r.isSuccessful).length;
+            const weakTotal = weakResults.length, strongTotal = strongResults.length;
+            
+            const weakSuccessRate = (weakSuccess / weakTotal * 100).toFixed(1);
+            const strongSuccessRate = (strongSuccess / strongTotal * 100).toFixed(1);
+            const weakAvgCandidates = (weakResults.reduce((sum, r) => sum + r.perfectCandidates, 0) / weakTotal).toFixed(1);
+            const strongAvgCandidates = (strongResults.reduce((sum, r) => sum + r.perfectCandidates, 0) / strongTotal).toFixed(1);
+            
+            document.getElementById('weakSuccess').textContent = weakSuccessRate + '%';
+            document.getElementById('weakDesc').textContent = weakSuccess + ' out of ' + weakTotal + ' unique';
+            document.getElementById('strongSuccess').textContent = strongSuccessRate + '%';
+            document.getElementById('strongDesc').textContent = strongSuccess + ' out of ' + strongTotal + ' unique';
+            document.getElementById('weakCandidates').textContent = weakAvgCandidates;
+            document.getElementById('strongCandidates').textContent = strongAvgCandidates;
+            document.getElementById('weakPercent').textContent = weakSuccessRate + '%';
+            document.getElementById('weakCount').textContent = weakSuccess + '/' + weakTotal;
+            document.getElementById('weakBar').style.width = weakSuccessRate + '%';
+            document.getElementById('strongPercent').textContent = strongSuccessRate + '%';
+            document.getElementById('strongCount').textContent = strongSuccess + '/' + strongTotal;
+            document.getElementById('strongBar').style.width = strongSuccessRate + '%';
+            
+            displayExamples('weakExamples', weakResults.slice(0, 5), 'WEAK');
+            displayExamples('strongExamples', strongResults.slice(0, 5), 'STRONG');
+            document.body.classList.add('results-visible');
+        }
+        
+        function displayExamples(containerId, results, level) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+            for (let i = 0; i < results.length; i++) {
+                const result = results[i];
+                const probPercent = (result.successProbability * 100).toFixed(0);
+                const probClass = result.isSuccessful ? 'certain' : 'ambiguous';
+                const probText = result.isSuccessful ? 
+                    '✓ CERTAIN (1 candidate)' : 
+                    `⚠ ${probPercent}% certain (${result.perfectCandidates} candidates)`;
+                
+                let anonDataHTML = '';
+                if (level === 'WEAK') {
+                    anonDataHTML = 'Age: ' + result.anonRecord.age_group + '<br/>' +
+                                   'Postal: ' + result.anonRecord.postal_code + '<br/>' +
+                                   'Gender: ' + result.anonRecord.gender + '<br/>' +
+                                   'Genre: ' + result.anonRecord.fav_genre + '<br/>' +
+                                   'Sector: ' + result.anonRecord.employment_sector;
+                } else {
+                    anonDataHTML = 'Age: ' + result.anonRecord.age_group + '<br/>' +
+                                   'Region: ' + result.anonRecord.region + '<br/>' +
+                                   'Gender: ' + result.anonRecord.gender + '<br/>' +
+                                   'Music: ' + result.anonRecord.music_category + '<br/>' +
+                                   'Employment: ' + result.anonRecord.employment_category;
+                }
+                
+                // Show ALL candidates if there are any
+                let candidatesHTML = '';
+                if (result.allMatches.length === 0) {
+                    candidatesHTML = '<div class="data-section"><div class="section-title">No Perfect Matches Found</div></div>';
+                } else {
+                    candidatesHTML = '<div class="data-section">' +
+                        '<div class="section-title">All Perfect Match Candidates (' + result.allMatches.length + ')</div>' +
+                        '<div class="all-candidates">';
+                    
+                    result.allMatches.forEach((match, idx) => {
+                        candidatesHTML += '<div class="candidate-item">' +
+                            '<div class="candidate-number">Candidate ' + (idx + 1) + ':</div>' +
+                            'Name: ' + match.name + ', Age: ' + match.age + '<br/>' +
+                            'City: ' + match.city + ', Gender: ' + match.gender + '<br/>' +
+                            'Artist: ' + match.fav_artist + '<br/>' +
+                            'Company: ' + match.company +
+                            '</div>';
+                    });
+                    
+                    candidatesHTML += '</div></div>';
+                }
+                
+                container.innerHTML += '<div class="example-match">' +
+                    '<div class="match-header">' +
+                        '<span class="match-id">' + result.anonRecord.record_id + '</span>' +
+                        '<span class="match-score perfect">100% match</span>' +
+                    '</div>' +
+                    '<div class="data-section">' +
+                        '<div class="section-title">Anonymous Record (5 attributes)</div>' +
+                        '<div class="data-content anonymous">' + anonDataHTML + '</div>' +
+                    '</div>' +
+                    candidatesHTML +
+                    '<div class="candidates-info">' +
+                        '<span class="label">Perfect Candidates</span>' +
+                        '<span class="value">' + result.perfectCandidates + '</span>' +
+                    '</div>' +
+                    '<div class="probability-info ' + probClass + '">' + probText + '</div>' +
+                '</div>';
+            }
+        }
+    </script>
+</body>
+</html>

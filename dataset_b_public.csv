@@ -1,0 +1,121 @@
+name,age,city,gender,fav_artist,company
+Eva,24,Koper,F,The Weeknd,University Medical Centre Ljubljana
+Nina,26,Novo Mesto,F,Ed Sheeran,Outfit7
+Julija,39,Ljubljana,F,AC/DC,University of Ljubljana
+Eva,47,Ljubljana,F,Ed Sheeran,University of Ljubljana
+Janez,36,Ljubljana,M,Billie Eilish,Mercator
+Katja,26,Maribor,F,Eminem,University Medical Centre Ljubljana
+Tjasa,42,Novo Mesto,F,The Weeknd,Kompas
+Vita,57,Novo Mesto,F,Ed Sheeran,Revoz
+Zan,42,Koper,M,AC/DC,Hofer
+Nika,39,Maribor,F,Calvin Harris,University of Ljubljana
+Nina,25,Ljubljana,F,Ed Sheeran,Tax Authority
+Julija,38,Novo Mesto,F,Ed Sheeran,Spar Slovenia
+Ema,50,Nova Gorica,F,Metallica,Hofer
+Matic,42,Murska Sobota,M,Ed Sheeran,Spar Slovenia
+Julija,47,Nova Gorica,F,Red Hot Chili Peppers,Statistical Office
+Marko,21,Novo Mesto,M,The Weeknd,University of Ljubljana
+Petra,33,Ljubljana,F,Yuja Wang,University of Ljubljana
+Spela,30,Celje,F,Nirvana,Spar Slovenia
+Janez,49,Kranj,M,Tame Impala,Mercator
+Tjasa,55,Novo Mesto,F,Miles Davis,Tax Authority
+Gregor,32,Ljubljana,O,The Weeknd,Spar Slovenia
+Janez,45,Celje,M,Metallica,Hofer
+Aljaz,44,Celje,M,Yuja Wang,University Medical Centre Ljubljana
+Nina,42,Maribor,F,Tame Impala,Cosylab
+Jan,32,Ljubljana,M,Billie Eilish,Ministry of Finance
+Masa,23,Novo Mesto,F,Ed Sheeran,Spar Slovenia
+Masa,48,Murska Sobota,F,Eminem,Spar Slovenia
+Maja,37,Ljubljana,F,Daft Punk,Kompas
+Matic,36,Ljubljana,M,Billie Eilish,Spar Slovenia
+Nina,35,Maribor,F,Metallica,University of Maribor
+Matej,28,Velenje,M,John Coltrane,University of Maribor
+Jan,34,Ljubljana,M,Ed Sheeran,Mercator
+Barbara,58,Maribor,F,Daft Punk,Outfit7
+Marko,31,Ljubljana,M,Taylor Swift,Gorenje
+Spela,39,Ljubljana,F,Taylor Swift,Spar Slovenia
+Ema,44,Ptuj,F,Billie Eilish,Cosylab
+Blaz,40,Koper,M,John Coltrane,Hofer
+Katja,37,Nova Gorica,F,Red Hot Chili Peppers,Tax Authority
+Lara,29,Murska Sobota,O,Taylor Swift,Hofer
+Jaka,52,Ljubljana,M,Billie Eilish,TPV
+Barbara,39,Celje,F,Billie Eilish,University Medical Centre Ljubljana
+Marko,21,Murska Sobota,M,Ed Sheeran,Gorenje
+Petra,35,Ljubljana,F,Miles Davis,University of Maribor
+Nika,35,Ljubljana,F,The Weeknd,University Medical Centre Ljubljana
+Marko,49,Ljubljana,M,Taylor Swift,Mercator
+Vita,59,Novo Mesto,F,AC/DC,Spar Slovenia
+Tim,31,Ljubljana,M,Daft Punk,University Medical Centre Ljubljana
+Katja,47,Maribor,O,John Coltrane,Hofer
+Luka,43,Ljubljana,M,Ed Sheeran,Tax Authority
+Sara,34,Kranj,F,Metallica,Mercator
+Tjasa,38,Celje,F,Billie Eilish,University Medical Centre Ljubljana
+Anze,32,Maribor,M,Metallica,Outfit7
+Matic,46,Koper,M,Miles Davis,Hofer
+Ajda,51,Ptuj,F,Tame Impala,University of Ljubljana
+Ema,52,Maribor,F,Ed Sheeran,Mercator
+Tim,49,Maribor,M,Metallica,Mercator
+Matic,36,Koper,M,Daft Punk,Gorenje
+Marko,37,Ljubljana,M,Ed Sheeran,TPV
+Nejc,43,Murska Sobota,M,Metallica,University of Ljubljana
+Blaz,40,Ljubljana,M,Red Hot Chili Peppers,TPV
+Nejc,33,Ljubljana,M,Red Hot Chili Peppers,University Medical Centre Ljubljana
+Mark,44,Ljubljana,M,Eminem,Spar Slovenia
+Matej,60,Ljubljana,M,Red Hot Chili Peppers,Ministry of Finance
+Tjasa,47,Velenje,F,Ed Sheeran,University Medical Centre Ljubljana
+Mark,52,Novo Mesto,M,Ed Sheeran,Statistical Office
+Matic,23,Celje,M,Red Hot Chili Peppers,University of Ljubljana
+Julija,60,Koper,F,Nirvana,General Hospital Celje
+Anja,49,Celje,F,The Weeknd,Outfit7
+Peter,35,Ljubljana,M,Red Hot Chili Peppers,Hofer
+Nika,44,Maribor,F,Miles Davis,Mercator
+Matej,33,Ljubljana,M,Metallica,Gorenje
+Ema,26,Maribor,F,Ludovico Einaudi,Mercator
+Vita,48,Novo Mesto,F,Billie Eilish,Revoz
+Marko,49,Novo Mesto,M,Eminem,Ministry of Finance
+Nika,38,Celje,F,Daft Punk,University of Ljubljana
+Gregor,43,Nova Gorica,O,Taylor Swift,Revoz
+Julija,30,Velenje,F,Ed Sheeran,Hofer
+Aljaz,36,Ljubljana,M,Billie Eilish,Statistical Office
+Barbara,48,Maribor,F,Taylor Swift,Statistical Office
+Ana,30,Ljubljana,F,Ludovico Einaudi,Spar Slovenia
+Sara,33,Ljubljana,F,AC/DC,Hofer
+Matic,43,Nova Gorica,M,The Weeknd,Spar Slovenia
+Aljaz,45,Ljubljana,M,Metallica,General Hospital Celje
+Katja,44,Ljubljana,F,Calvin Harris,Cosylab
+Ajda,51,Ljubljana,F,Daft Punk,Mercator
+Matic,26,Koper,M,Metallica,Revoz
+Spela,33,Novo Mesto,F,Ludovico Einaudi,Gorenje
+Ema,48,Kranj,F,Billie Eilish,University of Maribor
+Julija,27,Kranj,F,AC/DC,University Medical Centre Ljubljana
+Lara,36,Ljubljana,F,Metallica,Hofer
+Peter,45,Ljubljana,M,Ludovico Einaudi,Mercator
+David,34,Nova Gorica,M,Metallica,Mercator
+Ema,34,Ljubljana,F,Metallica,NIL
+Julija,59,Ljubljana,F,Billie Eilish,Hofer
+Zan,32,Ljubljana,M,Ed Sheeran,General Hospital Celje
+Matic,49,Ljubljana,M,Calvin Harris,Gorenje
+Maja,39,Maribor,F,Yuja Wang,NIL
+Ana,27,Nova Gorica,F,AC/DC,Outfit7
+Masa,31,Maribor,F,Taylor Swift,Mercator
+Ema,41,Celje,F,Ludovico Einaudi,Mercator
+Janez,47,Ljubljana,M,Billie Eilish,NIL
+Lea,40,Maribor,O,AC/DC,Mercator
+Anze,23,Murska Sobota,M,Daft Punk,Spar Slovenia
+Lea,20,Ljubljana,F,Red Hot Chili Peppers,Mercator
+Tjasa,38,Ljubljana,F,John Coltrane,University of Ljubljana
+Barbara,44,Koper,F,Billie Eilish,Spar Slovenia
+Katja,20,Ljubljana,F,AC/DC,University of Ljubljana
+Aljaz,38,Novo Mesto,M,Ludovico Einaudi,Outfit7
+Blaz,20,Celje,M,Nirvana,Mercator
+Luka,50,Ljubljana,M,Yuja Wang,University Medical Centre Ljubljana
+Julija,22,Ljubljana,F,John Coltrane,Spar Slovenia
+David,48,Ptuj,M,Tame Impala,Gorenje
+Masa,56,Koper,F,Billie Eilish,Tax Authority
+Petra,48,Kranj,F,Tame Impala,Statistical Office
+Marko,41,Maribor,M,Red Hot Chili Peppers,Mercator
+Jan,48,Celje,M,Ed Sheeran,NIL
+Lea,38,Novo Mesto,F,Eminem,University Medical Centre Ljubljana
+Sara,26,Ljubljana,F,Red Hot Chili Peppers,Mercator
+Petra,35,Kranj,F,Metallica,Outfit7
+Lea,33,Celje,F,Red Hot Chili Peppers,University of Maribor
